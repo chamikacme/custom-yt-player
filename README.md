@@ -1,75 +1,102 @@
-# React + TypeScript + Vite
+# Custom YT Player
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A custom YouTube video player built entirely on the raw [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) — zero third-party player libraries, zero SDKs, zero wrappers. Every pixel and interaction is hand-crafted.
 
-Currently, two official plugins are available:
+This is not a YouTube embed with the chrome hidden. This is a full replacement: custom controls, custom gestures, custom behavior. The native player is stripped down to just the video surface. Everything else — the seek bar, the volume slider, the speed toggle, the auto-hide system, the play overlay — is built from scratch on top of React.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Dark themed, keyboard driven, and built with the mindset that a video player should feel like part of the product, not like an iframe that someone welded into a page.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Fully custom controls — play/pause, click-to-seek, volume, playback speed, skip ±10s, fullscreen
+- Auto-hiding controls bar — 2s fade on mouse inactivity while playing, instant reveal on movement
+- Centered play overlay when paused — large play button with glow, fades in/out with controls
+- Right-click blocked on the video surface
+- Native YouTube keyboard shortcuts replaced with a clean custom binding set
+- Tab-visibility pause — pauses on tab switch, resumes automatically on return (catches accidental background playback)
+- Seek bar with time tooltip on hover, hover preview fill, buffered range indicator, and a glowing playhead handle
+- Settings persisted to `localStorage` — volume, mute state, and playback speed survive page reloads
+- Works with public, unlisted, and private YouTube videos
 
-## Expanding the ESLint configuration
+## Roadmap — upcoming designs
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This is an evolving project. More player designs and interaction patterns are planned for release:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Mini player mode** — collapses the player into a draggable floating corner widget for background watching
+- **Picture-in-Picture** — native PiP API integration for true OS-level floating video
+- **Themes / color schemes** — multiple preset palettes beyond the default blue accent (dark, light, monochrome, neon)
+- **Responsive / mobile controls** — touch-optimized layout with swipe gestures and larger hit targets
+- **Playlist support** — queue management, autoplay next, shuffle, repeat
+- **Stats overlay** — on-screen display of resolution, bitrate, dropped frames, and buffer health
+- **Custom thumbnail** — show a poster image before the video loads
+- **Drag-and-drop URL input** — paste a YouTube link to change the video without editing code
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The design direction is open to discussion. If there is a layout, interaction, or aesthetic you want to see — or want to build — the project is structured for it.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Open to changes
 
+This project welcomes feedback, ideas, and contributions. If something feels off, if a feature is missing, if the seek bar should behave differently, or if you have a design you want to contribute — open an issue, start a discussion, or send a pull request. The goal is to make the best custom YouTube player, not the most opinionated one.
+
+## Quick start
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open the URL shown in the terminal (default `http://localhost:5173`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Usage
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Setting a video ID
+
+Edit `src/App.tsx` and pass your video ID to the `VideoPlayer` component:
+
+```tsx
+<VideoPlayer videoId="dQw4w9WgXcQ" />
+```
+
+The player accepts any YouTube video ID (public or unlisted). Private videos require the viewer to be signed in and authorized by YouTube.
+
+### Commands
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server with HMR |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Preview production build locally |
+
+### Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| `Space` | Play / Pause |
+| `←` / `→` | Skip back / forward 10s |
+| `↑` / `↓` | Volume up / down (5%) |
+| `F` | Toggle fullscreen |
+| `M` | Toggle mute |
+| `,` / `.` | Cycle playback speed |
+
+Cycle order: 0.5× → 0.75× → 1× → 1.25× → 1.5× → 2×
+
+## Tech stack
+
+- [Vite](https://vitejs.dev/) — build tool (fast, modern, zero-config)
+- [React](https://react.dev/) 18 — UI framework
+- [TypeScript](https://www.typescriptlang.org/) — type safety
+- [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) — video playback (no wrappers, no SDKs, no abstraction layers)
+
+## Project structure
 
 ```
+src/
+├── App.tsx              — Root component, mounts VideoPlayer with a video ID
+├── main.tsx             — React entry point
+├── index.css            — Global styles
+└── components/
+    └── VideoPlayer.tsx  — Main player: YT API integration, all controls, overlay, seek bar, dropdowns
+```
+
+## License
+
+MIT
